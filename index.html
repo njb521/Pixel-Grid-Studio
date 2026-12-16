@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pixel Grid Studio · 像素格子图生成器</title>
+<link rel="stylesheet" href="./styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23f6e7e2'/%3E%3Cg fill='%23b41f2a'%3E%3Crect x='2' y='2' width='5' height='5'/%3E%3Crect x='9' y='6' width='5' height='5'/%3E%3Crect x='4' y='10' width='4' height='4'/%3E%3C/g%3E%3C/svg%3E" />
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+      <div class="brand-text">
+        <h1>Pixel Grid Studio</h1>
+        <p>把任意图片转成带色号与标尺的像素格子图</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnSample" class="btn ghost" title="载入内置示例图片">示例图片</button>
+      <button id="btnReset" class="btn ghost" title="恢复默认参数">重置</button>
+      <div class="export-group">
+        <button id="btnExport" class="btn primary" title="导出 PNG（2×）">导出 PNG</button>
+        <button id="btnExportMenu" class="btn primary caret" aria-label="更多导出选项" aria-expanded="false">▾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace" id="workspace">
+    <aside class="panel" id="panel">
+      <section class="control-group">
+        <h2>1 · 图片</h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="导入图片">
+          <div class="dz-icon" aria-hidden="true">⤒</div>
+          <div class="dz-title">拖入图片 / 点击选择</div>
+          <div class="dz-hint">PNG · JPG · WebP · GIF · 或 Ctrl/⌘+V 粘贴</div>
+          <input type="file" id="fileInput" accept="image/*" hidden />
+        </div>
+        <div id="fileMeta" class="file-meta" hidden>
+          <div class="thumb"><canvas id="thumbCanvas" width="44" height="44"></canvas></div>
+          <div class="meta-text">
+            <strong id="metaName">—</strong>
+            <span id="metaSize">—</span>
+          </div>
+          <button id="btnClearImage" class="icon-btn" title="移除图片" aria-label="移除图片">✕</button>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>抠除背景</span>
+            <select id="optBg">
+              <option value="none">不抠除</option>
+              <option value="auto">自动识别</option>
+              <option value="color">指定颜色</option>
+            </select>
+          </label>
+          <label class="field color-field" id="bgColorField" hidden>
+            <span>背景色</span>
+            <input type="color" id="optBgColor" value="#ffffff" />
+          </label>
+        </div>
+        <label class="field" id="toleranceField" hidden>
+          <span>容差 <output id="outTolerance">0.12</output></span>
+          <input type="range" id="optTolerance" min="0.02" max="0.4" step="0.01" value="0.12" />
+        </label>
+        <label class="field">
+          <span>裁切方式</span>
+          <select id="optAspect">
+            <option value="fit">适配网格（留白）</option>
+            <option value="cover">填满网格（裁切）</option>
+            <option value="stretch">拉伸变形</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="control-group">
+        <h2>2 · 格子</h2>
+        <label class="field">
+          <span>列数 <output id="outCols">64</output></span>
+          <input type="range" id="optCols" min="8" max="200" step="1" value="64" />
+        </label>
+        <label class="check">
+          <input type="checkbox" id="optKeepAspect" checked />
+          <span>行数跟随图片比例</span>
+        </label>
+        <label class="field">
+          <span>格子大小 <output id="outCell">16</output></span>
+          <input type="range" id="optCell" min="6" max="48" step="1" value="16" />
+        </label>
+        <label class="field">
+          <span>间隙 <output id="outGap">0.16</output></span>
+          <input type="range" id="optGap" min="0" max="0.6" step="0.01" value="0.16" />
+        </label>
+        <label class="field">
+          <span>圆角 <output id="outRadius">0.16</output></span>
+          <input type="range" id="optRadius" min="0" max="0.5" step="0.01" value="0.16" />
+        </label>
+      </section>
+
+      <section class="control-group">
+        <h2>3 · 风格</h2>
+        <div class="segmented" id="segStyle" role="tablist" aria-label="风格">
+          <button type="button" data-value="tint" class="active" aria-selected="true">色块+色号</button>
+          <button type="button" data-value="blocks" aria-selected="false">纯色块</button>
+          <button type="button" data-value="ascii" aria-selected="false">ASCII</button>
+          <button type="button" data-value="dots" aria-selected="false">网点</button>
+        </div>
+        <label class="field">
+          <span>配色</span>
+          <select id="optTone">
+            <option value="original">还原原图颜色</option>
+            <option value="mono">单色（纸 + 墨）</option>
+            <option value="duotone">双色渐变</option>
+            <option value="gray">灰度阶梯</option>
+          </select>
+        </label>
+        <div class="row">
+          <label class="field color-field">
+            <span>纸色</span>
+            <input type="color" id="optPaper" value="#f6e7e2" />
+          </label>
+          <label class="field color-field">
+            <span>墨色</span>
+            <input type="color" id="optInk" value="#b41f2a" />
+          </label>
+        </div>
+        <div class="row" id="duoRow" hidden>
+          <label class="field color-field">
+            <span>双色 A</span>
+            <input type="color" id="optDuoA" value="#f7e7e1" />
+          </label>
+          <label class="field color-field">
+            <span>双色 B</span>
+            <input type="color" id="optDuoB" value="#1b3a63" />
+          </label>
+        </div>
+        <label class="field" id="lightenField">
+          <span>提亮 <output id="outLighten">0.55</output></span>
+          <input type="range" id="optLighten" min="0" max="0.92" step="0.01" value="0.55" />
+        </label>
+        <label class="field" id="levelsField">
+          <span>色阶数 <output id="outLevels">6</output></span>
+          <input type="range" id="optLevels" min="2" max="16" step="1" value="6" />
+        </label>
+        <label class="field" id="paletteKField">
+          <span>色板色数 <output id="outPalette">24</output></span>
+          <input type="range" id="optPaletteK" min="2" max="48" step="1" value="24" />
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>抖动</span>
+            <select id="optDither">
+              <option value="bayer">有序抖动</option>
+              <option value="fs">误差扩散</option>
+              <option value="none">无</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>色号样式</span>
+            <select id="optLabel">
+              <option value="code">字母+数字</option>
+              <option value="hex">三位色号</option>
+              <option value="index">序号</option>
+              <option value="none">不显示</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>文字色</span>
+            <select id="optInkMode">
+              <option value="auto">自动反差</option>
+              <option value="white">白色</option>
+              <option value="dark">深色</option>
+              <option value="custom">自定义</option>
+            </select>
+          </label>
+          <label class="field color-field" id="customInkField" hidden>
+            <span>自定义文字色</span>
+            <input type="color" id="optCustomInk" value="#ffffff" />
+          </label>
+        </div>
+        <label class="check" id="labelsRow"><input type="checkbox" id="optLabels" checked /><span>显示格子色号</span></label>
+      </section>
+
+      <section class="control-group">
+        <h2>4 · 画面</h2>
+        <label class="field color-field">
+          <span>画布底色</span>
+          <input type="color" id="optBgCanvas" value="#fbf6f3" />
+        </label>
+        <label class="check"><input type="checkbox" id="optGridLines" checked /><span>显示网格线</span></label>
+        <label class="check"><input type="checkbox" id="optRulers" checked /><span>显示行列标尺</span></label>
+        <label class="check"><input type="checkbox" id="optTransparent" /><span>透明背景</span></label>
+        <label class="check"><input type="checkbox" id="optColorize" checked /><span>ASCII / 网点着色</span></label>
+        <div class="row">
+          <label class="field">
+            <span>亮度 <output id="outBright">1.00</output></span>
+            <input type="range" id="optBright" min="0.5" max="1.6" step="0.01" value="1" />
+          </label>
+          <label class="field">
+            <span>对比度 <output id="outContrast">1.00</output></span>
+            <input type="range" id="optContrast" min="0.5" max="2" step="0.01" value="1" />
+          </label>
+        </div>
+        <div class="row">
+          <label class="field">
+            <span>饱和度 <output id="outSat">1.00</output></span>
+            <input type="range" id="optSat" min="0" max="2" step="0.01" value="1" />
+          </label>
+          <label class="check inline"><input type="checkbox" id="optInvert" /><span>反相</span></label>
+        </div>
+      </section>
+
+      <section class="control-group">
+        <h2>5 · 预设</h2>
+        <div class="presets" id="presets">
+          <button type="button" data-preset="poster">海报红 · 参考风</button>
+          <button type="button" data-preset="noir">黑白网点</button>
+          <button type="button" data-preset="pixel">8-bit 像素</button>
+          <button type="button" data-preset="matrix">字母矩阵</button>
+          <button type="button" data-preset="blueprint">蓝图</button>
+          <button type="button" data-preset="paper">单色印刷</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="stage-toolbar">
+        <div class="stage-info" id="stageInfo">尚未导入图片</div>
+        <div class="spacer"></div>
+        <div class="zoom">
+          <button id="zoomOut" class="icon-btn" title="缩小" aria-label="缩小">−</button>
+          <button id="zoomFit" class="btn tiny" title="适应窗口">适应</button>
+          <button id="zoomIn" class="icon-btn" title="放大" aria-label="放大">+</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas-inner" id="canvasInner">
+          <div class="empty-state" id="emptyState">
+            <div class="empty-grid" aria-hidden="true"></div>
+            <h2>导入一张图片开始</h2>
+            <p>拖入文件、点击左侧区域、粘贴剪贴板图片，或先看看内置示例。</p>
+            <button class="btn primary" id="btnEmptySample" type="button">载入示例</button>
+          </div>
+          <canvas id="preview" hidden></canvas>
+        </div>
+      </div>
+      <div class="palette-bar" id="paletteBar">
+        <div class="palette-title">提取色板</div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="loading" id="loading" hidden><div class="spinner"></div><span>处理中…</span></div>
+  <div class="menu" id="exportMenu" hidden>
+    <button type="button" data-export="png1">PNG · 1×<small>原始</small></button>
+    <button type="button" data-export="png2">PNG · 2×<small>推荐</small></button>
+    <button type="button" data-export="png3">PNG · 3×<small>印刷</small></button>
+    <div class="sep"></div>
+    <button type="button" data-export="svg">SVG · 矢量</button>
+    <button type="button" data-export="json">JSON · 色板数据</button>
+  </div>
+</div>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>
