@@ -8,6 +8,7 @@
 ![离线可用](https://img.shields.io/badge/offline-ready-3fa9f5)
 ![导出格式](https://img.shields.io/badge/export-PNG%20%7C%20SVG%20%7C%20JSON-b41f2a)
 ![构建工具](https://img.shields.io/badge/build-esbuild-ffcf00)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ![Pixel Grid Studio 界面总览](docs/screenshots/overview.png)
 
@@ -41,15 +42,15 @@
 ### 方式二：克隆仓库
 
 ```bash
-git clone https://github.com/<你的用户名>/<仓库名>.git
-cd <仓库名>
+git clone https://github.com/njb521/Pixel-Grid-Studio.git
+cd Pixel-Grid-Studio
 ```
 
 然后直接双击 `dist/pixel-grid-studio.html`。源码结构与自行构建见下文。
 
 ### 方式三：部署成在线页面（可选）
 
-在 GitHub 仓库的 **Settings → Pages** 中启用 Pages，选择仓库根目录发布后，即可通过 `https://<你的用户名>.github.io/<仓库名>/` 访问多文件版，或直接访问 `/dist/pixel-grid-studio.html` 单文件版。
+在 GitHub 仓库的 **Settings → Pages** 中启用 Pages，选择仓库根目录发布后，即可通过 `https://njb521.github.io/Pixel-Grid-Studio/` 访问多文件版，或直接访问 `/dist/pixel-grid-studio.html` 单文件版。
 
 ## 使用指南
 
@@ -219,9 +220,11 @@ cd <仓库名>
 ## 项目结构
 
 ```text
-pixel-grid-studio/
+Pixel-Grid-Studio/
 ├─ index.html                 界面骨架（多文件开发版）
 ├─ styles.css                 全部样式
+├─ LICENSE                    MIT 开源许可证
+├─ .gitignore                 忽略 node_modules 与日志
 ├─ js/
 │  ├─ main.js                 入口：DOM 绑定、状态、渲染调度、导入导出
 │  ├─ options.js              默认参数与控件映射（单一来源）
@@ -266,11 +269,17 @@ python -m http.server 5173 --bind 127.0.0.1
 # 浏览器打开 http://127.0.0.1:5173/
 ```
 
-构建目标为 Chrome 100+ / Firefox 100+ / Safari 15+；单文件成品已在 Edge（Chromium）中实测通过，包括预设与风格全组合、PNG / SVG / JSON 导出、透明背景、自动抠图与 200 列大网格。
+构建期唯一的依赖是 [`esbuild`](https://www.npmjs.com/package/esbuild)（MIT），`node_modules/` 已由 `.gitignore` 排除，不随仓库分发。构建目标为 Chrome 100+ / Firefox 100+ / Safari 15+；单文件成品已在 Edge（Chromium）中实测通过，包括预设与风格全组合、PNG / SVG / JSON 导出、透明背景、自动抠图与 200 列大网格。
 
 ## 说明与限制
 
 - 本项目只处理位图；GIF 动图只取解码出的静态帧，不生成动画；
 - 采样前会把超大图缩到最长边 1400 px，极端细节会被平均掉，这是像素化本身的性质；
 - 抠背景基于颜色相似度，不是 AI 语义分割；发丝、半透明、渐变阴影等复杂背景可能残留，请先用专业工具抠好再导入；
-- 仓库暂未指定开源许可证，公开分发前请按需要添加 `LICENSE` 文件。
+- 抠图与量化都不联网，图片只在本机浏览器内处理，不会上传到任何服务器。
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源，Copyright (c) 2026 南极冰。
+
+你可以自由使用、复制、修改、合并、发布、分发、再许可或销售本软件的副本，只需在副本或实质性部分中保留版权声明和许可声明即可；软件按「现状」提供，不附带任何明示或暗示的担保。
